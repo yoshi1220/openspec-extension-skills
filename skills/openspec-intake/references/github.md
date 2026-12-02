@@ -46,7 +46,7 @@ GraphQL に `errors` がある場合や、repository / issue 自体が null の�
 
 ## 新規作成と追跡先への登録
 
-新規の親 Issue と作業項目は [標準書式](ticket-format.md) またはプロジェクト書式で本文を用意する。作成直前にも、クローズされていない範囲で今回の要望と一致する既存チケットがないか確認する。
+新規の親 Issue と作業項目は [選択したテンプレート](ticket-format.md)で本文を用意する。作成直前にも、クローズされていない範囲で今回の要望と一致する既存チケットがないか確認する。
 
 ```bash
 GH_HOST="<host>" gh issue create --repo "<owner>/<repo>" \

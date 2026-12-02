@@ -23,7 +23,7 @@ GET /rest/api/3/issue/{issueIdOrKey}/editmeta
 
 ## 設定した種類のチケットの作成
 
-Cloud の基本操作は `POST /rest/api/3/issue`。実際の project・issue type・作成可能フィールドを使い、[標準書式](ticket-format.md) の内容をサービスの保存形式へ対応付ける。
+Cloud の基本操作は `POST /rest/api/3/issue`。実際の project・issue type・作成可能フィールドを使い、[選択したテンプレート](ticket-format.md) の内容をサービスの保存形式へ対応付ける。
 
 ```json
 {

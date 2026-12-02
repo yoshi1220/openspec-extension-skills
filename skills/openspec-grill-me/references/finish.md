@@ -44,4 +44,4 @@ openspec status --change "<change-name>" --json
 - Issue 由来なら各 AC ID → Requirement / Scenario（パス・見出し）→ Task の対応。削除・改名だけの差分では、対象 Requirement と差分の種類から検証 Task をたどれるようにする。存在しない成果物の欄は「対象外（ファイルなし）」とし、対象内の対応漏れと区別する。
 - 構造検証、内容の整合、保存の成否。対象内に構造エラー、AC の対応漏れ、要求との衝突が残れば箇所と再開条件を示す。面談を終えたことだけで AC 達成や実装可能とは判断しない。
 
-未決の判断を再開する場合は `$openspec-grill-me <change-name>`、計画を確認して実装に進む場合は `$openspec-apply-change <change-name>` を案内し、新しい依頼を待つ。
+未決の判断を再開する場合は `$openspec-grill-me <change-name>`、計画を確認して実装に進む場合は `$openspec-apply-change <change-name>` を案内する。apply スキルが未導入なら、利用可能な標準ルーター `$openspec` にその change の実装を依頼する方法を案内する。実装は新しい依頼を待つ。

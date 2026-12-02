@@ -25,6 +25,7 @@ sources:
 | `url` | チケット、リポジトリ、バックログ、Project / board の URL |
 | `creation_url` | Intake の作成先リポジトリ・プロジェクト・グループの URL。読み取り元の URL だけで特定できれば省略可 |
 | `hierarchy_file` | 接続先に使う階層設定ファイル。相対パスはこの指定を書いた設定ファイルの位置が基準 |
+| `ticket_templates.work_item` / `ticket_templates.parent` | Intake が新規作成・下書きで使うテンプレート。役割ごとに指定できる。相対パスの基準はこの設定を書いたファイル |
 | `tracking_url` | 要求の取得元と別の追跡先がある場合の URL |
 | `provider` / `deployment` | URL だけで判別できないサービスとその提供形態。階層ファイルでは `provider` に対応する `profiles` のキーを使う |
 | `acceptance_criteria_field` | 受け入れ条件を保持する専用フィールドの名前または実際の ID |

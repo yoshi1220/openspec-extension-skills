@@ -38,10 +38,11 @@
 
 ## 導入
 
-配布する三つのディレクトリを、利用先の既存の `openspec-*` スキルと同じ場所に配置してください。スキル同士は相対リンクで参照します。たとえば既存のスキルが `<project>/.agents/skills/` にある場合は、次のようにコピーします。
+配布する三つのディレクトリは、エージェントがスキルを読む場所に並べて配置します。拡張同士は相対リンクで参照します。標準スキルはプロジェクト内・グローバルのどちらに導入していても使えます。次はプロジェクト内の `.agents/skills/` に拡張を置く例です。
 
 ```bash
 git clone https://github.com/yoshi1220/openspec-extension-skills.git
+mkdir -p /path/to/project/.agents/skills
 cp -R openspec-extension-skills/skills/openspec-intake \
   openspec-extension-skills/skills/openspec-issue \
   openspec-extension-skills/skills/openspec-grill-me \
@@ -49,7 +50,7 @@ cp -R openspec-extension-skills/skills/openspec-intake \
 ```
 
 - **Intake** はチケットの検索・作成・追記に、接続済みツール、認証済み CLI、公式 API のいずれかを使います。OpenSpec が未導入でも、参照できる仕様・実装を使って整理できます。下書きだけなら、提供されたチケット一覧や仕様を使えます。
-- **Issue** にはチケットを読み取る手段、OpenSpec CLI、既存の `openspec-propose` が必要です。選択した store とスキーマに従って、生成する成果物とその順序を決めます。
+- **Issue** はチケットを読み取る手段と OpenSpec CLI を使います。計画作成は標準の `openspec-propose` に従います。OpenSpec 2.2.0 のカスタムプロファイルで個別の標準スキルを省いている場合は、標準ルーター `$openspec` が提供する CLI 手順も使えます。
 - **Grill Me** には OpenSpec CLI と、レビュー対象の計画ファイルを少なくとも一つ含む change が必要です。Python 3 があれば同梱スクリプトで似た問いを検索できます。Python がない環境でも原文を照合して面談できます。
 
 ## 接続先と階層の設定
@@ -89,6 +90,20 @@ profiles:
 ```
 
 一段構成では親を探す手順を省き、結果は「要望: APP-125」のように返ります。階層を複数段にする場合は `levels` を上位から並べ、子の段の `parent_relation` に直上の段との関係を指定してください。
+
+### チケットのテンプレートを調整する
+
+Intake は下書きと起票に同じテンプレートを使います。標準の作業項目にはユーザーストーリー・受け入れ条件・備考が、親項目には目的・子項目・対象範囲・出典があります。[作業項目用](skills/openspec-intake/assets/work-item.md)・[親項目用](skills/openspec-intake/assets/parent.md)
+
+案件用に変更するには、使いたいテンプレートをプロジェクトにコピーして編集し、該当する接続設定に次の項目を加えます。パスは設定を書いたファイルからの相対パスです。
+
+```yaml
+    ticket_templates:
+      work_item: ./templates/story.md
+      parent: ./templates/epic.md
+```
+
+片方だけ指定することもできます。指定のない段には案件の Issue template を使い、それもなければ同梱の書式を使います。既存チケットへ追記する場合は元の書式と AC の順序を保ちます。
 
 ## 更新・再開するとき
 

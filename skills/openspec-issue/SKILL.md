@@ -19,13 +19,13 @@ metadata:
 
 ## OpenSpec の共通手順
 
-最初に [openspec-propose](../openspec-propose/SKILL.md) を読む。ルートの確認、context の読み込み、store とスキーマの選択、成果物の生成は、その手順に従う。このスキルではチケットの取り込みと対応付けを補う。propose が見つからなければ、その事実を伝えて止まる。
+利用先の標準スキル `openspec-propose` を読み、この手順でチケットの取り込みと対応付けを補う。プロジェクト内に見当たらなければ、エージェントが利用できるグローバル配置も確認する。propose を含まないプロファイルでは、標準スキル `openspec` の `references/without-skills.md` にある propose の CLI 手順を使う。
 
-- `openspec list --json` と `openspec context --json` でルートを確認する。未初期化や store の解決失敗も propose の手順で扱い、自動で初期化しない。
+- `openspec list --json` と `openspec context --json` でルートを確認する。ルートがなければ書き込み前に止まり、初期化するか既存 store を使うか確認する。store の解決失敗では CLI の診断と修正方法を示す。
 - 選択した `--store <id>` は、対応するすべての OpenSpec コマンドに引き継ぐ。以下のコマンド例では store 指定を省略している。
 - スキーマは設定の既定値を使い、ユーザーが別のスキーマを指定した場合だけ変更する。
 - 読み書きする場所は CLI が返す `planningHome`、`changeRoot`、`artifactPaths`、`resolvedOutputPath` と `actionContext` で判断する。作業ディレクトリ直下の `openspec/` と決めつけない。
-- プロジェクト設定は propose の context 読み込み手順で扱う。各成果物では `openspec instructions` の `context`、`rules`、`template`、`instruction` に従う。
+- `context --json` の `root.path` を基準に `openspec/config.yaml`（存在しない場合は `config.yml`）を読む。有効な `context` 文字列（UTF-8 で 51,200 バイト以下）は事前調査と計画に適用する。各成果物では `openspec instructions` の `context`、`rules`、`template`、`instruction` に従う。
 - 編集するのは選択した change の計画成果物。メイン仕様への同期、既存計画の内容変更、実装、archive は、それぞれ既存の sync / update / apply / archive スキルで行う。
 
 ## 1. 接続先とチケットの特定
@@ -68,10 +68,10 @@ metadata:
 
 ## 3. 既存 change・仕様と作業ブランチ
 
-`openspec list --json` と CLI が示す計画領域を使い、今回のチケットを既存の計画に記録された出典と照合する。項目固有の URL、または接続先・所属・完全なキーの組が一致すれば、同じチケットと判断する。ボードや Project の共通 URL しかない場合は、項目 ID まで一致することを確かめる。名前や親のリンクだけでは同一とみなさない。関連する進行中の change、必要な archive、出典を記録する前に作業を中断したブランチも調べる。
+`openspec list --json` と CLI が示す計画領域を使い、今回のチケットを既存の計画に記録された出典と照合する。項目固有の URL、または接続先・所属・完全なキーの組が一致すれば、同じチケットと判断する。ボードや Project の共通 URL しかない場合は、項目 ID まで一致することを確かめる。`nested_change_directory` の警告がある項目は CLI が操作できる change ではないため、候補から除いて警告を伝える。名前や親のリンクだけでは同一とみなさない。関連する進行中の change、必要な archive、出典を記録する前に作業を中断したブランチも調べる。
 
 - 再開を指示されており、既存 change が扱うチケットの集合と今回の範囲が一致すれば、それを使う。一部だけ重なる場合は、既存計画をどの範囲で再開するかを、ブランチ操作や状態更新の前に確認する。意図が未指定、または候補の出典を判別できない場合は、新規作成前に確認する。archive 済みの計画は過去の対応を調べる資料として扱う。
-- 再開時はチケットを再取得し、記録した更新日時・条件と比べる。日時の変化だけで要求変更とは判断しない。要求が変わっていたら、[openspec-update-change](../openspec-update-change/SKILL.md) で更新するかを確認する。既存成果物を無断で上書きせず、AC の番号も無断で振り直さない。
+- 再開時はチケットを再取得し、記録した更新日時・条件と比べる。日時の変化だけで要求変更とは判断しない。要求が変わっていたら、標準の更新手順で計画に反映するかを確認する。既存成果物を無断で上書きせず、AC の番号も無断で振り直さない。
 - 既存成果物と現在の要求が一致すれば、必要な成果物のうち未作成のものだけを生成する。
 - メイン仕様の capability のフルパスを保ち、関連コード・テスト・設定を読み取りで調べる。追加・変更・削除される振る舞いを区別して差分仕様に反映し、進行中 change との競合は報告する。
 
@@ -85,7 +85,7 @@ Git の作業場所で計画する場合は[ブランチの準備](references/pr
 
 ## 5. 計画成果物の作成
 
-新規なら propose の change 作成手順から進める。再開なら `new change` を繰り返さず、既存 change の status から進める。
+新規なら change を作成する。別スキーマが明示されたときは `new change` に `--schema <name>` を付ける。再開なら `new change` を繰り返さず、既存 change の status から進める。
 
 ```bash
 openspec new change "<change-name>"
@@ -93,7 +93,7 @@ openspec status --change "<change-name>" --json
 openspec instructions "<artifact-id>" --change "<change-name>" --json
 ```
 
-`applyRequires` から `requires` をたどり、間接的な依存先も含めて必要な成果物を決める。成果物は選んだスキーマが返す依存関係に沿って順序を決め、propose の手順を繰り返して生成する。依存ファイルは毎回ディスクから読み直し、生成後は status を再取得する。`skipped` や条件付き成果物も propose の手順で扱う。
+`applyRequires` から `requires` をたどり、間接的な依存先も含めて必要な成果物を決める。必要な成果物は依存順に、個別の instructions が示すテンプレートと出力先に従って生成する。依存ファイルは毎回ディスクから読み直し、生成後は status を再取得する。`skipped` の成果物は生成せず、条件付き成果物はその instructions の条件に従う。出力先が glob の場合は、解決後も `changeRoot` 内にある具体的なパスを選ぶ。
 
 チケットの情報は、スキーマの template と rules に沿って加える。
 
@@ -125,4 +125,4 @@ AC ごとに、手順 5 で選んだ仕様上の根拠と検証 Task を照合�
 - 検証結果と、外部状態の変更前後、または未設定・対象外・更新保留。
 - 未解決事項。途中失敗なら作成済みの change・ブランチ・成果物・外部状態と、同じチケット指定で再開できる範囲。
 
-計画を提示して終了する。判断を詰めたい場合は change 名を添えて `$openspec-grill-me <change-name>` に引き継ぐ。レビュー準備が整った場合は、計画を確認した後に実装を始める手順として `$openspec-apply-change <change-name>` を案内する。
+計画を提示して終了する。判断を詰めたい場合は change 名を添えて `$openspec-grill-me <change-name>` に引き継ぐ。レビュー準備が整った場合は、計画を確認した後に実装を始める手順として `$openspec-apply-change <change-name>` を案内する。標準の更新・実装スキルが未導入なら、利用可能な標準ルーター `$openspec` に change 名と操作を渡す。
