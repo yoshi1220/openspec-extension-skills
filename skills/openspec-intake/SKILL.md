@@ -26,7 +26,7 @@ metadata:
 - 後段の [openspec-issue](../openspec-issue/SKILL.md) は、チケットから change を作る。このスキルから自動実行しない。
 - 既存 change の計画同期が必要なら [openspec-update-change](../openspec-update-change/SKILL.md) を案内し、計画は編集しない。`openspec update` CLI は計画同期には使わない。
 - チケット書式はプロジェクト規約を優先し、未指定なら [標準書式](references/ticket-format.md) を使う。旧 `/opsx:ticket` や `.claude/commands/opsx/ticket.md` の存在は前提にしない。プロジェクトが必須と定めた参照先を読めなければ、書き込み前に止まる。
-- 接続先は今回のユーザー指定、対象プロジェクトの `AGENTS.md` / `CLAUDE.md` と参照設定、[共通の補足接続設定](../openspec-issue/references/ticket-sources.md) の順に確認する。小文字の `agents.md` / `claude.md` も使われていれば読む。認証情報は設定やチケットに書かない。
+- 接続先は今回のユーザー指定、対象プロジェクトの `AGENTS.md` / `CLAUDE.md` と参照設定、[共通の補足接続設定](../openspec-issue/references/ticket-sources.md) の順に確認する。認証情報は設定やチケットに書かない。
 - **共通設定の `status_update` は Intake では実行しない。** 既存チケットの状態や Project の Status を変更する操作は行わない。
 - GitHub なら [GitHub 操作](references/github.md)、Jira なら [Jira 操作](references/jira.md) を読む。他のサービスでも、実在する接続済みツール・認証済み CLI・公式 API を使い、検索・取得・作成・追記と階層の取得・紐付けを行う。必要な補足だけを読み、未対応の機能を推測で代用しない。
 

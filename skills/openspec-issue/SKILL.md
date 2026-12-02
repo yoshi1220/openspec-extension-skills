@@ -36,7 +36,7 @@ metadata:
 接続先は次の順に確認する。
 
 1. 今回ユーザーが指定した URL・接続先。
-2. 対象プロジェクトに適用される `AGENTS.md` / `CLAUDE.md` と、その参照先。小文字の `agents.md` / `claude.md` を使う場合は、それも読む。
+2. 対象プロジェクトに適用される `AGENTS.md` / `CLAUDE.md` と、その参照先。
 3. [補足接続設定](references/ticket-sources.md)。プロジェクト側に指定がない場合の候補とし、別のプロジェクトへ強制しない。
 
 URL からサービスと対象範囲を確認し、接続済みツール、認証済み CLI、公式 API の順に利用できる手段を選ぶ。GitHub なら [GitHub 手順](references/github.md)、Jira なら [Jira 手順](references/jira.md) を読む。他のサービスでも、今回必要なチケット取得、候補一覧、親子関係の取得、状態の取得・更新は、実在するツールや API で行う。必要な補足だけを読む。
