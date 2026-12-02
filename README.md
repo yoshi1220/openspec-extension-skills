@@ -1,22 +1,44 @@
 # openspec-extension-skills
 
-機能要望のチケット化から、OpenSpec の計画作成・明確化までを支援する追加スキルです。GitHub Issues / Projects や Jira などから要求を取り込み、既存の OpenSpec スキルと組み合わせて使います。
+機能要望をチケットにまとめ、受け入れ条件（AC）を OpenSpec の計画から検証まで引き継ぐ追加スキルです。手元にあるものに合わせて、どの段階からでも始められます。
 
-## スキル一覧
-
-| スキル | 入力 | 行うこと |
+| 手元にあるもの | 使うスキル | 得られるもの |
 | --- | --- | --- |
-| [openspec-intake](skills/openspec-intake/SKILL.md) | 自由文の機能要望 | 既存チケット・仕様・実装と照合し、必要な PBI / Story・Epic を作成・追記・紐付けする |
-| [openspec-issue](skills/openspec-issue/SKILL.md) | チケット番号・キー・URL | チケットの要求を取り込み、既存の `openspec-propose` の手順で change の計画成果物を作る |
-| [openspec-grill-me](skills/openspec-grill-me/SKILL.md) | 現在のアクティブな change・重点確認領域 | Propose / Issue 後、apply 前に存在する `spec`・`design`・`tasks` を選択式の質問で明確化する |
+| 自由文の機能要望 | [openspec-intake](skills/openspec-intake/SKILL.md) | 既存チケット・仕様・実装との照合結果。作成・再利用した作業項目のキー、URL、親子関係 |
+| チケットの番号・キー・URL | [openspec-issue](skills/openspec-issue/SKILL.md) | 元の AC から対応する仕様と検証 Task をたどれる change |
+| apply 前の change | [openspec-grill-me](skills/openspec-grill-me/SKILL.md) | 一問ずつ確認した判断とその反映先、残る未決事項、検証方法 |
 
-Intake はチケット整理、Issue は計画作成、Grill Me は既存計画の明確化を担当します。どのスキルも実装を自動で始めません。
+## 使い方
+
+たとえば「受講前に講義の所要時間を知りたい」という要望なら、次のように進めます。
+
+1. **要望を整理する。** Intake はクローズされていないチケットの本文と AC を読み、利用者・操作・適用時点・期待結果を照合します。「再生中の残り時間」を扱うチケットがあっても、「受講前の合計時間」まで扱っているかを確かめます。仕様や実装ですでに満たしている要望については、根拠を示します。
+
+   ```text
+   $openspec-intake 受講者が講義を始める前に、講義一覧で全ステップの合計所要時間を確認したい。
+   ```
+
+2. **作業項目から計画を作る。** Intake が返したキーを渡します。すでにチケットがあればここから始められます。Issue は AC の原文と ID を保ち、各条件がどの仕様と検証 Task に対応するかを示します。キーだけで所属を特定できないときは、チケット固有の URL を渡してください。一覧の共通 URL しかないときは、項目 ID も添えてください。
+
+   ```text
+   $openspec-issue APP-123
+   ```
+
+3. **計画に残った判断を詰める。** 直前の change にある差分仕様・design・tasks を確認します。たとえば、所要時間が未設定のステップを集計でどう扱うかが資料で分からなければ、その点を一問で確認します。回答を関係する成果物に反映し、反映した内容を読み直して検証します。
+
+   ```text
+   $openspec-grill-me <change-name> 時間未設定のステップを含む講義の表示を確認したい。
+   ```
+
+4. **確認した計画で実装を始める。** 実装には利用先の apply スキルを呼び出します。
+
+   ```text
+   $openspec-apply-change <change-name>
+   ```
 
 ## 導入
 
-`skills/` 内の3つのディレクトリを、利用先の既存の `openspec-*` スキルと同じ場所に配置してください。スキル間の相対リンクを使うため、この配置が必要です。
-
-既存スキルが `<project>/.agents/skills/` にある場合は、次のように配置できます。`/path/to/project` は利用先のパスに置き換えてください。
+配布する三つのディレクトリを、利用先の既存の `openspec-*` スキルと同じ場所に配置してください。スキル同士は相対リンクで参照します。たとえば既存のスキルが `<project>/.agents/skills/` にある場合は、次のようにコピーします。
 
 ```bash
 git clone https://github.com/yoshi1220/openspec-extension-skills.git
@@ -26,69 +48,52 @@ cp -R openspec-extension-skills/skills/openspec-intake \
   /path/to/project/.agents/skills/
 ```
 
-Issue には OpenSpec CLI と、同じ場所に配置した `openspec-propose` が必要です。Grill Me には OpenSpec CLI と、計画成果物を持つ既存の change が必要です。Intake は OpenSpec が未導入でも、参照できる資料を使ってチケットを整理できます。
+- **Intake** はチケットの検索・作成・追記に、接続済みツール、認証済み CLI、公式 API のいずれかを使います。OpenSpec が未導入でも、参照できる仕様・実装を使って整理できます。下書きだけなら、提供されたチケット一覧や仕様を使えます。
+- **Issue** にはチケットを読み取る手段、OpenSpec CLI、既存の `openspec-propose` が必要です。選択した store とスキーマに従って、生成する成果物とその順序を決めます。
+- **Grill Me** には OpenSpec CLI と、レビュー対象の計画ファイルを少なくとも一つ含む change が必要です。Python 3 があれば同梱スクリプトで似た問いを検索できます。Python がない環境でも原文を照合して面談できます。
 
-計画の更新や実装には、既存の `openspec-update-change`、`openspec-apply-change` などを使います。別のリポジトリにある Spec Kit のスキルには依存しません。
+## 接続先と階層の設定
 
-チケットサービスへのアクセスには、実行環境の接続済みツール、認証済み CLI、公式 API を使います。GitHub や Jira 以外のサービスも、必要な取得・作成・紐付け操作を実行できる接続手段があれば利用できます。
+Intake と Issue は今回指定した URL や接続先を優先し、省略した項目を利用先の `AGENTS.md` / `CLAUDE.md` とその参照先から読み取ります。GitHub では Issue の所属リポジトリと追跡用 Project を、Jira では起票するプロジェクトと表示先のボードを指定できます。[接続設定の項目と例](skills/openspec-issue/references/ticket-sources.md)
 
-## 接続先の設定
+| 接続先 | 標準設定の例 | Issue に渡す作業項目 |
+| --- | --- | --- |
+| GitHub Projects（既定例） | Epic として使う親 Issue → 子の Issue（sub-issue） | 子の Issue |
+| Jira | Epic → Story | Story |
+| GitLab | Epic → Issue → Task | Issue |
 
-接続先は、実行時に指定した URL、利用先プロジェクトの `AGENTS.md` / `CLAUDE.md` とその参照先、スキルの補足設定の順で確認します。
+階層のうち、AC を記載する段のチケットを作業項目として扱います。Intake は作業項目から既存の親をたどり、必要な親がなければ上位から順に作ります。GitLab の例で作成するのは Issue と必要な Epic までです。ほかのサービスでも、案件の階層設定にそのサービスのプロファイルを定義できます。追跡先を使う場合は、チケットの親子関係と追跡先への登録・表示をそれぞれ確認します。[同梱の階層設定](skills/openspec-intake/references/hierarchy.yaml)
 
-たとえば、利用先のプロジェクト指示に次のように記載できます。
+### 案件独自の呼称や一段構成を使う
 
-```text
-バックログ: https://example.atlassian.net/jira/software/projects/APP/boards/12
-チケットの作成先プロジェクト: APP
+たとえば、Jira の Story を「要望」と呼び、親を設けない場合は、案件の接続設定から階層ファイルを指定します。`hierarchy_file` の相対パスは、指定を書いたファイルの場所が基準です。
+
+```yaml
+sources:
+  - name: product-backlog
+    url: https://example.atlassian.net/jira/software/projects/APP/boards/12
+    creation_url: https://example.atlassian.net/jira/software/c/projects/APP/issues
+    hierarchy_file: ./config/intake-hierarchy.yaml
 ```
 
-GitHub ではリポジトリと追跡用 Project を、Jira ではプロジェクトとボードを区別して指定してください。チケットの種類・書式・階層も、利用先の規約に従います。
+`config/intake-hierarchy.yaml` にはその接続先のプロファイルを書きます。
 
-補足設定には、元のワークスペースの接続先候補が含まれています。利用先のプロジェクト指示で接続先を指定するか、[チケット接続先の補足設定](skills/openspec-issue/references/ticket-sources.md)を編集してください。接続先の指定に加えて、実行環境での認証も必要です。
+```yaml
+profiles:
+  jira:
+    tracking: board
+    work_item: 要望
+    levels:
+      - name: 要望
+        type: Story
+```
 
-Issue が着手状態を更新するのは、更新先・遷移先・タイミングが設定され、指示や運用で認められた場合に限ります。Intake はチケットや Project の状態を変更しません。
+一段構成では親を探す手順を省き、結果は「要望: APP-125」のように返ります。階層を複数段にする場合は `levels` を上位から並べ、子の段の `parent_relation` に直上の段との関係を指定してください。
 
-## 使い方
+## 更新・再開するとき
 
-Codex では、次のように依頼します。チケットが既にあれば Intake を省略できます。
+- **進行中の作業項目に要求を追記したとき**は、Intake の結果で影響を受ける change を確認し、次の apply 前に `$openspec-update-change <change-name>` で計画を同期します。登録や紐付けが途中で止まった場合は、確認済みのキーを使って残りの作業を再開できます。[書き込みと再開](skills/openspec-intake/references/write-tickets.md)
+- **着手状態を更新する場合**は、Issue の接続設定に更新先・遷移先・タイミングを指定します。実行するのは、今回の指示や案件の運用で認められたときに限ります。Intake はチケットや Project の状態を変更しません。[状態更新の条件](skills/openspec-issue/references/status-update.md)
+- **特定の計画や中断した面談を開く場合**は、`$openspec-grill-me <change-name>` を使います。Grill Me は既存の仕様・design・tasks を対象とし、proposal は要求の出典として参照します。レビューだけを依頼した場合は、修正案を会話で受け取れます。実装開始後の検証と archive は利用先のワークフローに従ってください。[対象の選び方](skills/openspec-grill-me/references/resolve-change.md)
 
-1. 要望をチケットに整理する。
-
-   ```text
-   $openspec-intake 講義ページに合計時間を表示したい。ステップに休憩も入れたい。
-   ```
-
-2. 返されたキーを指定し、計画を作る。
-
-   ```text
-   $openspec-issue APP-123
-   ```
-
-3. 選択式の質問で計画を明確にし、成果物間の矛盾や受け入れ条件の抜けを解消する。
-
-   ```text
-   $openspec-grill-me
-   ```
-
-4. 計画の確認を終えたら、既存のスキルで実装を始める。
-
-   ```text
-   $openspec-apply-change <change-name>
-   ```
-
-チケットの指定には、`$openspec-issue #7` やチケット URL も使えます。`/opsx:intake`、`/opsx:issue` という依頼も受け付けますが、OpenSpec CLI のサブコマンドではありません。
-
-Intake が確認する既存チケットは、クローズされていないものに限ります。Epic・親子・関連チケットにも同じ条件を適用します。GitHub では Issue 自体の `OPEN` / `CLOSED`、Jira などではプロジェクト規約とワークフローで判定します。クローズ済みチケットの本文は調べず、重複照合も対象範囲内のクローズされていないチケットに限ります。
-
-仕様・実装とも照合し、実現済みの要望についてはチケットの新規作成を省きます。進行中の要求に影響する追記をした場合は、次の apply 前に `$openspec-update-change <change-name>` で計画を同期します。
-
-Issue は受け入れ条件（AC）の原文を保ち、Scenario・Task との対応を確認します。生成する成果物と順序は、選択した OpenSpec スキーマに従います。AC を計画に対応付けたことと、実装によって AC を満たしたことは区別して報告します。
-
-Grill Me の対象は、直前の `openspec-propose` / `openspec-issue` で作成・選択したアクティブな change 1 件が基本です。会話で特定できず、アクティブな change が1件だけなら、その change を選びます。対象が曖昧な場合だけ選択を確認します。
-
-レビュー・明確化するのは、apply 前に存在する `spec`・`design`・`tasks` だけです。存在しないファイルは対象外とし、proposal は読み取り専用で参照します。実装開始済みの change や完了済みタスクは見直しません。
-
-指定された store とスキーマは維持します。Issue 由来の計画では AC の原文と ID を保ち、存在する対象ファイル間で Scenario・Task の対応を検証します。質問や追加記述は日本語を基本とし、OpenSpec の構造キーワードは変えません。
-
-実装後の確認と archive は、利用先の既存ワークフローに従ってください。archive に伴う PR 作成やチケットの自動完了は想定していません。
+Grill Me の面談と論点の照合は、日本語版 speckit-grill-me の base をもとにしています。[参照元と帰属](https://github.com/yoshi1220/speckit-grill-me/blob/86fc244/README.ja.md)・[同梱部分の MIT ライセンス](skills/openspec-grill-me/LICENSE)

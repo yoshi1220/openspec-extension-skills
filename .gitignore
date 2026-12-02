@@ -1,6 +1,7 @@
 # ローカルのキャッシュと作業用ファイル
 .cache/
 .local/
+/work/
 
 # インストールした依存パッケージ
 node_modules/

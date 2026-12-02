@@ -1,4 +1,4 @@
 interface:
   display_name: "OpenSpec: Issue"
-  short_description: "Jira・GitHub などのチケットから OpenSpec の計画成果物を作成"
-  default_prompt: "$openspec-issue を使い、指定したチケットから受け入れ条件を追跡できる OpenSpec change を作成してください。"
+  short_description: "チケットの受け入れ条件を Scenario・Task に対応付けて OpenSpec の計画を作る"
+  default_prompt: "$openspec-issue を使い、このチケットの受け入れ条件ごとに検証方法が分かる OpenSpec の計画を作ってください。"

@@ -1,4 +1,4 @@
 interface:
   display_name: "OpenSpec: Intake"
-  short_description: "要望と既存チケットを照合し、Epic・PBI の作成・追記・紐付けを行う"
-  default_prompt: "$openspec-intake を使い、指定した要望を既存チケットと照合して必要な Epic・PBI を整理してください。"
+  short_description: "機能要望を既存チケット・仕様・実装と照合し、必要な作業項目を整理する"
+  default_prompt: "$openspec-intake を使い、この要望を案件のチケット階層に沿って整理し、作業項目のキーと所属を示してください。"

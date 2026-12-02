@@ -1,6 +1,6 @@
 # GitHub での Intake
 
-GitHub を使う場合に読む。[共通の GitHub 取得手順](../../openspec-issue/references/github.md) から、ホストの特定、認証診断、Epic の子と Project の読み取りを使う。**Status 更新操作は実行しない**。ホスト、所有者、リポジトリ、Project 番号は設定から決め、すべての `gh` 呼び出しに `GH_HOST=<host>` を指定する。
+GitHub を使う場合に読む。ホストの特定、認証の確認、親 Issue の子や Project の取得は共通の手順に従う。**Status 更新操作は実行しない**。ホスト、所有者、リポジトリ、Project 番号は設定から決め、すべての `gh` 呼び出しに `GH_HOST=<host>` を指定する。[共通の GitHub 取得手順](../../openspec-issue/references/github.md)
 
 以下の番号・ホスト等は、確認した値へ置き換える。タイトル等の自由文は、構造化引数か安全な CLI 引数配列で渡す。
 
@@ -14,20 +14,18 @@ GH_HOST="<host>" gh api --paginate --slurp \
   > "<temporary-directory>/issues.json"
 ```
 
-REST の一覧には PR も含まれるため、`pull_request` を持つ要素は候補 PBI から除く。状態が `open` の Issue を対象に、番号・タイトル・ラベル・URL・更新日時で候補を絞って本文を読む。`gh issue list` や検索を使う場合も、`--state open` や `is:open` で同じ範囲に絞る。`--slurp` の結果は全ページをまとめ、途中のページ取得に失敗しても「残りなし」とは扱わない。
+REST の一覧には PR も含まれるため、`pull_request` を持つ要素を候補から除く。状態が `open` の Issue を対象に、番号・タイトル・ラベル・URL・更新日時で候補を絞って本文を読む。`gh issue list` や検索を使う場合も、`--state open` や `is:open` で同じ範囲に絞る。`--slurp` の結果は全ページをまとめ、途中のページ取得に失敗しても「残りなし」とは扱わない。
 
 ```bash
 GH_HOST="<host>" gh issue view "<number>" --repo "<owner>/<repo>" \
   --json id,number,title,body,labels,state,url,updatedAt
-GH_HOST="<host>" gh api --paginate --slurp \
-  "repos/<owner>/<repo>/labels?per_page=100"
 ```
 
-新規 PBI / Epic に付ける `pbi`、`epic`、`role:*` 等は、プロジェクト規約と実在するラベルを照合する。存在しないラベルを作ったり、既存チケットのラベルを変更したりしない。ラベルではなく Issue type を使う運用なら、実際のスキーマと対応ツールで扱う。必要な分類を無断で省略しない。
+新しい作業項目や親 Issue に分類が必要なら、プロジェクト規約と実在するラベルや Issue type を照合する。ラベル一覧は `GH_HOST="<host>" gh api --paginate --slurp "repos/<owner>/<repo>/labels?per_page=100"` で取得できる。たとえば `pbi` や `epic` は、そのラベルを使う案件でのみ指定する。分類のために新しいラベルを定義したり、既存チケットのラベルを変更したりしない。
 
-Epic の子と Project 項目は共通の取得手順で全ページ読み、Issue の状態で候補を絞る。Project のクエリでは `content` の Issue 選択項目に `state` を加える。Epic・子・関連 Issue は `OPEN` のものだけを調べ、`CLOSED` の本文を追加取得しない。Project の Status や項目の archive 状態を、Issue 自体の `OPEN` / `CLOSED` と混同しない。
+親子階層が設定されていれば各段の直下の子を、追跡先が設定されていれば Project 項目を取得する。共通の取得手順で全ページを読み、Issue の状態で候補を絞る。親・子・関連 Issue は `OPEN` のものだけを調べ、`CLOSED` の本文を追加取得しない。Project の Status や項目の archive 状態を、Issue 自体の `OPEN` / `CLOSED` と混同しない。
 
-DraftIssue を扱う運用では、クローズ相当の判定方法を確認する。判定できなければ候補から外す。既存 PBI の親も状態を確認し、クローズ済みなら親の本文・子一覧は取得しない。
+DraftIssue を扱う運用では、クローズ相当の判定方法を確認する。判定できなければ候補から外す。sub-issue を使う段では、次の照会で直接の親と状態を確認する。クローズ済みの親の本文・子一覧は取得しない。
 
 ```bash
 GH_HOST="<host>" gh api graphql \
@@ -48,7 +46,7 @@ GraphQL に `errors` がある場合や、repository / issue 自体が null の�
 
 ## 新規作成と追跡先への登録
 
-新規 Epic と PBI は [標準書式](ticket-format.md) またはプロジェクト書式で本文を用意する。作成直前にも、クローズされていない範囲で今回の要望と一致する既存チケットがないか確認する。
+新規の親 Issue と作業項目は [標準書式](ticket-format.md) またはプロジェクト書式で本文を用意する。作成直前にも、クローズされていない範囲で今回の要望と一致する既存チケットがないか確認する。
 
 ```bash
 GH_HOST="<host>" gh issue create --repo "<owner>/<repo>" \
@@ -56,9 +54,9 @@ GH_HOST="<host>" gh issue create --repo "<owner>/<repo>" \
   --label "<confirmed-label>"
 ```
 
-`--label` は確認できた必要な新規ラベルの数だけ指定し、不要なら省略する。返された URL から Issue を再取得し、number と GraphQL node ID を記録する。作成応答が不明なら、近い時刻・タイトル・本文等で照合してから判断し、同じ create を再送しない。
+`--label` は新規 Issue に付ける確認済みのラベルがある場合に指定する。同梱例の `type: Issue` は通常の Issue を表す。案件で組織の Issue type を指定する場合は、対応する CLI の `--type "<confirmed-type>"` または同等の操作を使う。返された URL から Issue を再取得し、number と GraphQL node ID を記録する。Issue type を指定した場合は反映も確認する。作成応答が不明なら、近い時刻・タイトル・本文等で照合してから判断し、同じ create を再送しない。
 
-設定された Project へ登録する。まず URL / Issue ID で既存項目を照合し、登録済みなら省略する。対象 Project はタイトルで曖昧に選ばず、URL の owner と番号で特定する。
+追跡先に Project が指定されている場合に登録する。まず URL / Issue ID で既存項目を照合し、登録済みなら追加を省く。既存項目が archived ならその状態を報告し、archive を解除しない。追跡先での表示が必要なら未完了として扱う。対象 Project はタイトルで曖昧に選ばず、URL の owner と番号で特定する。
 
 ```bash
 GH_HOST="<host>" gh project item-add "<project-number>" \
@@ -69,14 +67,14 @@ Intake では `gh project item-edit` や Status 変更の mutation を呼ばな�
 
 GitHub Project URL しかなく作成先リポジトリが未確定なら、Issue を作る前に特定する。DraftIssue を選ぶ運用が明示されていなければ、Issue の代わりに draft item を作って番号を捏造しない。
 
-## Epic の sub-issue として紐付ける
+## 親 Issue の sub-issue として紐付ける
 
-親と子の URL / node ID、現在の親、Issue の状態を照合する。親か子が `CLOSED` なら紐付けを止める。同じ親なら省略し、別の親がある場合は自動で移動しない。親がない場合だけ、確認済み node ID で追加する。
+この手順は sub-issue を使う隣接する段に適用する。一段構成なら親に関する照会と操作を省く。親と子の URL / node ID、現在の親、Issue の状態を照合する。親か子が `CLOSED` なら紐付けを止める。同じ親なら省略し、別の親がある場合は自動で移動しない。親がない場合だけ、確認済み node ID で追加する。
 
 ```bash
 GH_HOST="<host>" gh api graphql \
   -H 'GraphQL-Features: sub_issues' \
-  -f parentId="<epic-node-id>" -f childId="<pbi-node-id>" \
+  -f parentId="<parent-node-id>" -f childId="<child-node-id>" \
   -f query='
     mutation($parentId: ID!, $childId: ID!) {
       addSubIssue(input: {issueId: $parentId, subIssueId: $childId}) {
@@ -97,6 +95,6 @@ GH_HOST="<host>" gh issue edit "<number>" --repo "<owner>/<repo>" \
   --body-file "<temporary-body-file>"
 ```
 
-この操作は本文全体を置き換えるため、古い本文を使わない。`gh issue edit` が同時更新を確実に検出するとは想定せず、更新後に追記と既存内容の保持を確認する。Epic の一覧や関連チケットの追記も同じ手順で行う。コメント、既存ラベル、担当者、状態を変更するオプションは付けない。
+この操作は本文全体を置き換えるため、古い本文を使わない。`gh issue edit` が同時更新を確実に検出するとは想定せず、更新後に追記と既存内容の保持を確認する。今回の編集対象に親や関連チケットを含む場合も同じ手順で追記する。コメント、既存ラベル、担当者、状態を変更するオプションは付けない。
 
 公式仕様: [Issue 一覧の状態指定](https://docs.github.com/en/rest/issues/issues#list-repository-issues)、[gh api](https://cli.github.com/manual/gh_api)、[gh issue create](https://cli.github.com/manual/gh_issue_create)、[gh issue edit](https://cli.github.com/manual/gh_issue_edit)、[Project 登録](https://cli.github.com/manual/gh_project_item-add)、[GraphQL addSubIssue / parent](https://docs.github.com/en/graphql/reference/issues)。Enterprise の対応状況は実行時に確認する。

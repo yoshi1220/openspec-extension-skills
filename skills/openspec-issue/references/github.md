@@ -17,11 +17,11 @@ GH_HOST="<host>" gh issue list --repo "<owner>/<repo>" --state open --limit 50 -
 GH_HOST="<host>" gh auth status --hostname "<host>"
 ```
 
-Project URL が入力されたら、項目の ID・種類・タイトル・リンク先を一覧で確認する。Issue へのリンクがあれば元の Issue を取得し、draft item ならその title / body を要求として読む。Pull Request や閲覧できない項目を Issue として扱わず、Project 番号を Issue 番号に使わない。
+Project URL が入力されたら、項目の ID・種類・タイトル・リンク先を一覧で確認する。Issue へのリンクがあれば元の Issue を取得する。選んだ項目が draft item なら、`content.id`（DraftIssue の node ID）でタイトルと本文を取得し、要求として読む。Pull Request や閲覧できない項目を Issue として扱わず、Project 番号を Issue 番号に使わない。
 
-## Epic の子チケット
+## 親 Issue の子を取得する
 
-`epic` 指定またはプロジェクトで定めた Epic の種類・ラベルを確認した場合に使用する。
+選択した階層で sub-issue を使う段に適用する。子の情報は所属リポジトリと合わせて取得する。中間の段があれば同じ手順で直下の子をたどる。
 
 ```bash
 GH_HOST="<host>" gh api graphql --paginate --slurp \
@@ -40,11 +40,9 @@ GH_HOST="<host>" gh api graphql --paginate --slurp \
     }'
 ```
 
-変数名は宣言・参照・引数でそろえる。`--slurp` はページの配列を返すので、各ページの `data.repository.issue.subIssues.nodes` をまとめる。子の labels / body は所属リポジトリから追加取得し、対象 PBI を選ぶ。関係は API の情報を優先し、本文のタスクリストだけで sub-issue と判断しない。Enterprise が API に対応していなければ、結果を推測しない。
+`--slurp` はページの配列を返すので、各ページの `data.repository.issue.subIssues.nodes` をまとめる。子の本文・ラベルは所属リポジトリから追加取得する。案件が組織の Issue type で段を分けている場合は、対応する API の `issueType` も確認する。関係は API の情報を優先し、本文のタスクリストだけで sub-issue と判断しない。Enterprise が API に対応していなければ、結果を推測しない。
 
-## Project の情報と状態更新
-
-共通手順の更新条件を満たす場合だけ、対象 Project の Status を変更する。`/opsx:project-status` が未導入でも、この手順で実行できる。
+## Project と項目の読み取り
 
 組織の Project URL なら以下を使う。ユーザー所有の Project なら `organization(login: $owner)` を `user(login: $owner)` に替える。
 
@@ -67,7 +65,7 @@ GH_HOST="<host>" gh api graphql --paginate --slurp \
     }'
 ```
 
-返された URL を設定と照合し、Project ID、`Status` フィールドの ID、指定された状態の option ID を取得する。Status が別名ならプロジェクト設定で特定する。状態や選択肢を新しく追加しない。
+返された URL を設定と照合して Project ID を特定する。候補の列挙や登録確認だけなら Project の `id title url` を取得する。その場合はクエリから `fields` と `$endCursor` の宣言を外し、ページ分割のない照会になるので `--paginate --slurp` を省く。状態更新を行う場合は `fields` の全ページから `Status` フィールドと遷移先の option ID も特定する。Status が別名ならプロジェクト設定で特定する。
 
 Project の項目は次のクエリで取得する。入力が Project URL の場合の候補一覧にも使う。
 
@@ -83,8 +81,8 @@ GH_HOST="<host>" gh api graphql --paginate --slurp \
               id isArchived
               content {
                 __typename
-                ... on Issue { id number title url repository { nameWithOwner } }
-                ... on DraftIssue { id title body updatedAt }
+                ... on Issue { id number title state url repository { nameWithOwner } }
+                ... on DraftIssue { id title updatedAt }
                 ... on PullRequest { id number title url }
               }
               fieldValueByName(name: "Status") {
@@ -98,7 +96,11 @@ GH_HOST="<host>" gh api graphql --paginate --slurp \
     }'
 ```
 
-Status が別名なら、クエリのフィールド名も合わせる。全ページをまとめ、URL とリポジトリを照合して item ID を特定する。状態だけを更新する場合は、対象外の draft 本文を保存しなくてよい。選んだ項目の本文が必要なら追加取得できる。
+Status が別名なら、クエリのフィールド名も合わせる。通常の Issue は所属リポジトリと Issue URL で Project item を特定する。DraftIssue は Project URL と item ID の組で特定し、本文の取得にはその項目の `content.id` を使う。既存 change の照合や再開にも同じ出典を使う。
+
+## Issue の着手時に Project Status を変更する
+
+共通設定の `status_update.target` が `tracking` で、状態更新の条件を満たす場合に実行する。状態や選択肢を新しく追加しない。[状態更新の条件](status-update.md)
 
 対象が未登録、archived、閲覧不能のいずれかなら更新保留とする。自動で Project に追加したり archive を解除したりしない。目的の option ID なら更新を省き、完了扱いの状態から戻す場合は再着手の指示を確認する。
 
@@ -110,6 +112,4 @@ GH_HOST="<host>" gh project item-edit \
 
 更新後は同じ item の Status を再取得する。HTTP の成否に加え、GraphQL の `errors` と `data` も確認する。一部しか取得できていなければ完全な一覧として使わず、複数項目の更新結果は 1 件ずつ記録する。認証失敗や権限不足は診断を示し、別ホストや別の書き込み API で回避しない。
 
-DraftIssue に通常の Issue URL がない場合は、Project URL と item ID を組にして出典とする。安定した項目リンクが取得できればそれも記録する。架空の Issue 番号・URL は作らない。
-
-公式仕様: [gh api（変数・ページネーション）](https://cli.github.com/manual/gh_api)、[Issue の GraphQL フィールド](https://docs.github.com/en/graphql/reference/issues)、[Projects API](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects)。Enterprise では対象サーバーの対応状況も確認する。
+公式仕様: [gh api（変数・ページネーション）](https://cli.github.com/manual/gh_api)、[Issue の GraphQL フィールド](https://docs.github.com/en/graphql/reference/issues)、[Project と DraftIssue のフィールド](https://docs.github.com/en/graphql/reference/projects)。Enterprise では対象サーバーの対応状況も確認する。

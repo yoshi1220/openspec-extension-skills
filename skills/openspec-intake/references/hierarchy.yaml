@@ -1,0 +1,38 @@
+# levels は上位の段から順に並べる。受け入れ条件を記載する段の name を work_item に指定する。この段のチケットを Issue スキルに渡す。
+# work_item より下の段（実装用 Task など）は Intake で作成しない。
+# name は本文・結果に使う呼称。type はサービス側の項目種別。
+# parent_relation は一段上の親との関係を表す。実際に使える関係・種別は接続先で確認する。
+# 追跡先は親子階層の外に置く。追跡先の指定がなければ登録は不要。
+profiles:
+  github:
+    tracking: GitHub Project
+    work_item: Issue
+    levels:
+      - name: Epic
+        type: Issue
+      - name: Issue
+        type: Issue
+        parent_relation: sub-issue
+
+  jira:
+    tracking: board
+    work_item: Story
+    levels:
+      - name: Epic
+        type: Epic
+      - name: Story
+        type: Story
+        parent_relation: parent
+
+  gitlab:
+    tracking: issue board
+    work_item: Issue
+    levels:
+      - name: Epic
+        type: Epic
+      - name: Issue
+        type: Issue
+        parent_relation: child work item
+      - name: Task
+        type: Task
+        parent_relation: child work item

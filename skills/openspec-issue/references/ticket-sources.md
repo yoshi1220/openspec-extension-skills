@@ -1,25 +1,8 @@
 # チケット接続先の補足設定
 
-接続先はプロジェクトの `AGENTS.md` / `CLAUDE.md` を優先する。このファイルは接続情報を補うもので、認証情報は書かない。
+Intake と Issue は同じ接続先設定を使う。今回指定されたチケット URL や接続先を優先し、省略された項目は対象プロジェクトの `AGENTS.md` / `CLAUDE.md` とその参照先から補う。URL のホストやチケットの所属が異なる接続先の設定は引き継がない。
 
-## このワークスペースから引き継いだ接続先
-
-元のカスタムコマンドの接続先を残している。プロジェクト側に別の指定がない場合の候補とする。
-
-```yaml
-sources:
-  - name: cat-github
-    url: https://github.kddi.com/kag-ai-hacks-2026-summer/straight-toward-the-cat
-    tracking_url: https://github.kddi.com/orgs/kag-ai-hacks-2026-summer/projects/5
-    status_update:
-      target: tracking
-      value: In Progress
-      timing: on-start
-```
-
-この接続先では、Issue ワークフローで仕様検討に着手した時点で Project の Status を変更する。接続先や状態を共通手順の固定値にはしない。Intake ではこの状態更新を実行しない。
-
-## 他のプロジェクトでの設定
+## プロジェクトでの設定
 
 読み取り元は URL から特定する。複数サービスを使う場合は用途を分け、次の例のようにプロジェクト指示へ記載できる。例示の URL は実際の接続先候補に使わない。
 
@@ -27,22 +10,36 @@ sources:
 sources:
   - name: product-backlog
     url: https://example.atlassian.net/jira/software/projects/APP/boards/12
+    creation_url: https://example.atlassian.net/jira/software/c/projects/APP/issues
+    hierarchy_file: ./config/intake-hierarchy.yaml
   - name: engineering-issues
     url: https://github.example.com/acme/catalog
     tracking_url: https://github.example.com/orgs/acme/projects/3
 ```
 
-通常の文章で「バックログ: URL」「仕様検討の着手時は Status を『進行中』へ変更」のように記載してもよい。上記 YAML 形式を必須にはしない。
+通常の文章でバックログの URL や着手時の状態更新を指定してもよい。
 
 | 任意設定 | 用途 |
 | --- | --- |
 | `name` | 接続先を区別する呼び名。複数候補の選択にも使う |
 | `url` | チケット、リポジトリ、バックログ、Project / board の URL |
+| `creation_url` | Intake の作成先リポジトリ・プロジェクト・グループの URL。読み取り元の URL だけで特定できれば省略可 |
+| `hierarchy_file` | 接続先に使う階層設定ファイル。相対パスはこの指定を書いた設定ファイルの位置が基準 |
 | `tracking_url` | 要求の取得元と別の追跡先がある場合の URL |
-| `provider` / `deployment` | URL で判別できないサービスや Cloud / Data Center の指定 |
+| `provider` / `deployment` | URL だけで判別できないサービスとその提供形態。階層ファイルでは `provider` に対応する `profiles` のキーを使う |
 | `acceptance_criteria_field` | 受け入れ条件を保持する専用フィールドの名前または実際の ID |
 | `status_update.target` | チケット自身なら `ticket`、別の Project なら `tracking` |
 | `status_update.value` | 実在する遷移先の状態名。実行時に確認して ID を解決する |
-| `status_update.timing` | `none`（既定）、`on-start`（着手時）、`after-plan`（計画検証後） |
+| `status_update.timing` | `none`（既定）、`on-start`（着手時）、`after-plan`（計画のレビュー準備が整った時点） |
 
-接続情報を記載しても、認証や操作権限が付与されるわけではない。利用する手段と権限は実行環境で確認する。チケット元と実装リポジトリの対応が分からなければ、それぞれ特定する。
+認証には実行環境の接続を使い、トークンを設定やチケットに書かない。サービス別の手順がない接続先でも、指定した項目の本文と AC を取得できれば Issue を使える。Intake で書き込むには、未クローズ項目を検索・取得する権限と、今回行う作成・追記などの権限が必要になる。
+
+## 作業項目と親子関係の決め方
+
+1. 今回の明示指定、案件の階層設定（`hierarchy_file` 等）、同梱の標準設定の順に採用する。同梱例のないサービスでも、案件の設定で `profiles` にそのサービスのキーを定義できる。指定された設定を解決できない場合は、影響する操作だけを保留する。[標準設定とサービス別の例](../../openspec-intake/references/hierarchy.yaml)
+2. `levels` は上位から順に並ぶ。`name` はプロファイル内で一意の呼称、`type` は接続先の項目種別、子の `parent_relation` は直上との関係を表す。`work_item` と同名の段が一つあることを確認し、今回扱う段の種類と関係を接続先の情報と照合する。
+3. `work_item` で指定した段のチケットに AC を記載し、Issue に渡す。上位は親として扱い、下位の実装タスクは一括起票・取り込みの対象から外す。一段構成なら親の検索・作成・紐付けを省く。GitHub の標準例のように親も子も同じ `type` の場合は、親子関係や案件の分類、今回の指定から段を特定する。
+
+`tracking` は追跡先の種類を表す。Project / board の URL と作成先のリポジトリ / プロジェクトを個別に特定する。階層の段によって作成先が異なる場合は、該当する段ごとの作成先をプロジェクトの指示や今回の指定から確かめる。追跡先が指定された場合だけ登録や表示を確認する。
+
+`parent_relation` に案件独自の関係を使う場合は、どの関係を親子として採用するか、直接の親・子をどのフィールドやリンクから確認するかをプロジェクトの指示で揃える。Intake の紐付けと Issue の子の取得は同じ定義を使う。
