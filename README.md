@@ -1,12 +1,12 @@
 # openspec-extension-skills
 
-機能要望のチケット化から、OpenSpec の変更計画（change）の作成・レビューまでを支援する3つのスキルです。すでにチケットや計画がある場合は、その段階から始められます。
+OpenSpec で実装を始める前に、機能の要望を整理し、変更計画（change）を作成・レビューするためのスキル集です。すでにチケットや計画があれば、その段階から始められます。
 
-| 手元にあるもの | 使うスキル | 得られるもの |
+| やりたいこと | Codex で使うコマンド | 使い方と結果 |
 | --- | --- | --- |
-| 自由文の機能要望 | [openspec-intake](skills/openspec-intake/SKILL.md) | チケットの下書き。起票・再利用した場合はキー、URL、親子関係 |
-| チケットの番号・キー・URL | [openspec-issue](skills/openspec-issue/SKILL.md) | 受け入れ条件（AC）ごとに、仕様と検証方法をたどれる計画 |
-| 実装前の change | [openspec-grill-me](skills/openspec-grill-me/SKILL.md) | 一問ずつ確認した判断とその反映先、残る未決事項、検証方法 |
+| 要望をチケットにしたい | [$openspec-intake](skills/openspec-intake/SKILL.md) | 要望を伝えると、未実現の内容をチケットにします。同じ要望を扱うチケットがあれば、それを使います。<br>チケットの番号（例：`APP-123`）とリンクを返し、親チケットがあればその番号も示します。<br>「下書きまで」と頼むと、タイトルと本文の案を受け取れます。 |
+| チケットから計画を作りたい | [$openspec-issue](skills/openspec-issue/SKILL.md) | チケットの番号や URL を渡すと、その要望をもとに OpenSpec の変更計画を作ります。<br>受け入れ条件（何ができれば完了といえるか）ごとに、対応する仕様と、実装後にどう確かめるかを記します。 |
+| 実装前に計画を見直したい | [$openspec-grill-me](skills/openspec-grill-me/SKILL.md) | 変更計画を指定すると、仕様の曖昧な点や設計上の矛盾を調べ、判断が必要な点を一問ずつ尋ねます。<br>決まった内容を仕様・設計・タスクに反映し、保留した点があれば実装への影響を示します。 |
 
 ## 使い方
 
