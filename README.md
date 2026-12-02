@@ -2,55 +2,40 @@
 
 OpenSpec で実装を始める前に、機能の要望を整理し、変更計画（change）を作成・レビューするためのスキル集です。すでにチケットや計画があれば、その段階から始められます。
 
-| やりたいこと | Codex で使うコマンド | 使い方と結果 |
+| やりたいこと | スキル名 | 使い方と結果 |
 | --- | --- | --- |
-| 要望をチケットにしたい | [$openspec-intake](skills/openspec-intake/SKILL.md) | 要望を伝えると、未実現の内容をチケットにします。同じ要望を扱うチケットがあれば、それを使います。<br>チケットの番号（例：`APP-123`）とリンクを返し、親チケットがあればその番号も示します。<br>「下書きまで」と頼むと、タイトルと本文の案を受け取れます。 |
-| チケットから計画を作りたい | [$openspec-issue](skills/openspec-issue/SKILL.md) | チケットの番号や URL を渡すと、その要望をもとに OpenSpec の変更計画を作ります。<br>受け入れ条件（何ができれば完了といえるか）ごとに、対応する仕様と、実装後にどう確かめるかを記します。 |
-| 実装前に計画を見直したい | [$openspec-grill-me](skills/openspec-grill-me/SKILL.md) | 変更計画を指定すると、仕様の曖昧な点や設計上の矛盾を調べ、判断が必要な点を一問ずつ尋ねます。<br>決まった内容を仕様・設計・タスクに反映し、保留した点があれば実装への影響を示します。 |
+| 要望をチケットにしたい | [openspec-intake](skills/openspec-intake/SKILL.md) | 要望を伝えると、未実現の内容をチケットにします。同じ要望を扱うチケットがあれば、それを使います。<br>チケットの番号（例：`APP-123`）とリンクを返し、親チケットがあればその番号も示します。<br>「下書きまで」と頼むと、タイトルと本文の案を受け取れます。 |
+| チケットから計画を作りたい | [openspec-issue](skills/openspec-issue/SKILL.md) | チケットの番号や URL を渡すと、その要望をもとに OpenSpec の変更計画を作ります。<br>受け入れ条件（何ができれば完了といえるか）ごとに、対応する仕様と、実装後にどう確かめるかを記します。 |
+| 実装前に計画を見直したい | [openspec-grill-me](skills/openspec-grill-me/SKILL.md) | 変更計画を指定すると、仕様の曖昧な点や設計上の矛盾を調べ、判断が必要な点を一問ずつ尋ねます。<br>決まった内容を仕様・設計・タスクに反映し、保留した点があれば実装への影響を示します。 |
 
 ## 使い方
 
-以下は、Codex の会話でスキルを呼び出す例です。「受講前に講義の所要時間を知りたい」という要望を使います。
+「受講前に講義の所要時間を知りたい」という要望を例に、各スキルに何を伝えるかを示します。
 
-1. **要望を整理する。** Intake は未クローズのチケットの本文・AC と、仕様・実装を調べます。「再生中の残り時間」のチケットがあれば、「受講前の合計時間」も扱うかを確認します。下書きが欲しいときは「下書きまで」と添えてください。
+1. **要望を整理する。** [openspec-intake](skills/openspec-intake/SKILL.md) に「講義を始める前に、講義一覧で全ステップの合計所要時間を確認したい。この要望をチケット化してください」と伝えます。既存のチケットに「再生中の残り時間」とあれば、そのチケットで「受講前の合計時間」も扱うかを確認します。下書きが欲しいときは「下書きまで」と添えてください。
 
-   ```text
-   $openspec-intake 受講者が講義を始める前に、講義一覧で全ステップの合計所要時間を確認したい。この要望をチケット化してください。
-   ```
+2. **チケットから計画を作る。** [openspec-issue](skills/openspec-issue/SKILL.md) にチケットのキー（例：`APP-123`）を渡します。受け入れ条件（AC）の原文と ID を保ち、各条件を仕様と検証タスクに対応付けます。キーだけで所属を特定できないときはチケット固有の URL を、一覧の共通 URL しかないときは URL と項目 ID を渡してください。
 
-2. **作業項目から計画を作る。** チケットのキーを渡すと、Issue は AC の原文と ID を保ち、各条件を仕様と検証タスクに対応付けます。キーだけで所属を特定できないときは、チケット固有の URL を渡してください。一覧の共通 URL しかないときは、項目 ID も添えてください。
+3. **計画に残った判断を詰める。** [openspec-grill-me](skills/openspec-grill-me/SKILL.md) に change 名を渡し、「所要時間が未設定のステップを含む講義の表示を確認したい」と伝えます。表示方法が仕様から読み取れなければ、その点を質問し、回答を関係する仕様・設計・タスクに反映します。
 
-   ```text
-   $openspec-issue APP-123
-   ```
-
-3. **計画に残った判断を詰める。** たとえば、所要時間が未設定のステップを含むときの表示が仕様から読み取れなければ、Grill Me がその点を質問します。回答は関係する差分仕様・設計・タスクに反映します。
-
-   ```text
-   $openspec-grill-me <change-name> 時間未設定のステップを含む講義の表示を確認したい。
-   ```
-
-4. **実装を始める。** 計画を確認したら、OpenSpec 標準の apply スキルに change 名を渡します。
-
-   ```text
-   $openspec-apply-change <change-name>
-   ```
+4. **実装を始める。** 計画を確認したら、OpenSpec 標準の [openspec-apply-change](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md#opsxapply) に change 名を渡します。
 
 ## 導入
 
-配布する三つのディレクトリは、エージェントがスキルを読む場所に並べて配置します。拡張同士は相対リンクで参照します。標準スキルはプロジェクト内・グローバルのどちらに導入していても使えます。次はプロジェクト内の `.agents/skills/` に拡張を置く例です。
+三つのスキルをプロジェクトに導入する場合、Codex では `.agents/skills/` に、Claude Code では `.claude/skills/` にコピーします。スキル同士を相対リンクで参照するため、三つのディレクトリは同じ場所に並べてください。OpenSpec の標準スキルはプロジェクト内・グローバルのどちらに導入していても使えます。
 
 ```bash
 git clone https://github.com/yoshi1220/openspec-extension-skills.git
-mkdir -p /path/to/project/.agents/skills
+skills_dir=/path/to/project/.agents/skills  # Claude Code の場合は /path/to/project/.claude/skills
+mkdir -p "$skills_dir"
 cp -R openspec-extension-skills/skills/openspec-intake \
   openspec-extension-skills/skills/openspec-issue \
   openspec-extension-skills/skills/openspec-grill-me \
-  /path/to/project/.agents/skills/
+  "$skills_dir/"
 ```
 
 - **Intake** はチケットの検索・作成・追記に、接続済みツール、認証済み CLI、公式 API のいずれかを使います。OpenSpec が未導入でも、参照できる仕様・実装を使って整理できます。下書きだけなら、提供されたチケット一覧や仕様を使えます。
-- **Issue** はチケットを読み取る手段と OpenSpec CLI を使います。計画作成は標準の `openspec-propose` に従います。OpenSpec 2.2.0 のカスタムプロファイルで個別の標準スキルを省いている場合は、標準ルーター `$openspec` が提供する CLI 手順も使えます。
+- **Issue** はチケットを読み取る手段と OpenSpec CLI を使います。計画作成は標準の [openspec-propose](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md#opsxpropose) に従います。OpenSpec 2.2.0 のカスタムプロファイルで個別の標準スキルを省いている場合は、標準ルーター `openspec` が提供する CLI 手順も使えます。
 - **Grill Me** には OpenSpec CLI と、レビュー対象の計画ファイルを少なくとも一つ含む change が必要です。Python 3 があれば同梱スクリプトで似た問いを検索できます。Python がない環境でも原文を照合して面談できます。
 
 ## 接続先と階層の設定
@@ -110,8 +95,8 @@ sources:
 
 ## 更新・再開するとき
 
-- **進行中の作業項目に要求を追記したとき**は、Intake の結果で影響を受ける change を確認し、次の apply 前に `$openspec-update-change <change-name>` で計画を同期します。登録や紐付けが途中で止まった場合は、確認済みのキーを使って残りの作業を再開できます。[書き込みと再開](skills/openspec-intake/references/write-tickets.md)
+- **進行中の作業項目に要求を追記したとき**は、Intake の結果で影響を受ける change を確認し、次の apply 前に [openspec-update-change](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md#opsxupdate) に change 名を渡して計画を同期します。登録や紐付けが途中で止まった場合は、確認済みのキーを使って残りの作業を再開できます。[書き込みと再開](skills/openspec-intake/references/write-tickets.md)
 - **着手状態を更新する場合**は、Issue の接続設定に更新先・遷移先・タイミングを指定します。実行するのは、今回の指示や案件の運用で認められたときに限ります。Intake はチケットや Project の状態を変更しません。[状態更新の条件](skills/openspec-issue/references/status-update.md)
-- **特定の計画や中断した面談を開く場合**は、`$openspec-grill-me <change-name>` を使います。Grill Me は既存の仕様・design・tasks を対象とし、proposal は要求の出典として参照します。レビューだけを依頼した場合は、修正案を会話で受け取れます。実装開始後の検証と archive は利用先のワークフローに従ってください。[対象の選び方](skills/openspec-grill-me/references/resolve-change.md)
+- **特定の計画や中断した面談を開く場合**は、[openspec-grill-me](skills/openspec-grill-me/SKILL.md) に change 名を渡します。Grill Me は既存の仕様・design・tasks を対象とし、proposal は要求の出典として参照します。レビューだけを依頼した場合は、修正案を会話で受け取れます。実装開始後の検証と archive は利用先のワークフローに従ってください。[対象の選び方](skills/openspec-grill-me/references/resolve-change.md)
 
 Grill Me の面談と論点の照合は、日本語版 speckit-grill-me の base をもとにしています。[参照元と帰属](https://github.com/yoshi1220/speckit-grill-me/blob/86fc244/README.ja.md)・[同梱部分の MIT ライセンス](skills/openspec-grill-me/LICENSE)
