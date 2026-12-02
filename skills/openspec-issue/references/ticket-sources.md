@@ -12,12 +12,15 @@ sources:
     url: https://example.atlassian.net/jira/software/projects/APP/boards/12
     creation_url: https://example.atlassian.net/jira/software/c/projects/APP/issues
     hierarchy_file: ./config/intake-hierarchy.yaml
+    ticket_templates:
+      work_item: ./templates/story.md
+    acceptance_criteria_field: 受入確認
   - name: engineering-issues
     url: https://github.example.com/acme/catalog
     tracking_url: https://github.example.com/orgs/acme/projects/3
 ```
 
-通常の文章でバックログの URL や着手時の状態更新を指定してもよい。
+この Jira の例では、Intake は Story の本文を `story.md` で整え、AC を「受入確認」フィールドに保存する。Issue は同じフィールドから AC の原文を読み取る。案件で使うフィールド名に置き換える。本文に AC を記載する運用なら `acceptance_criteria_field` は省略する。バックログの URL や着手時の状態更新は通常の文章でも指定できる。
 
 | 任意設定 | 用途 |
 | --- | --- |
